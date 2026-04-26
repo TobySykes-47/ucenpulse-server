@@ -1,0 +1,54 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           Int        @id @default(autoincrement())
+  name         String
+  email        String     @unique
+  passwordHash String
+  createdAt    DateTime   @default(now())
+  activities   Activity[]
+  metrics      Metric[]
+}
+
+model Activity {
+  id              Int         @id @default(autoincrement())
+  userId          Int
+  user            User        @relation(fields: [userId], references: [id])
+  type            String
+  durationMins    Int
+  distanceKm      Float?
+  caloriesBurned  Int?
+  date            DateTime    @default(now())
+  weatherSnapshot String?
+  weatherLog      WeatherLog?
+  createdAt       DateTime    @default(now())
+}
+
+model Metric {
+  id         Int      @id @default(autoincrement())
+  userId     Int
+  user       User     @relation(fields: [userId], references: [id])
+  weightKg   Float?
+  sleepHrs   Float?
+  heartRate  Int?
+  steps      Int?
+  recordedAt DateTime @default(now())
+}
+
+model WeatherLog {
+  id         Int      @id @default(autoincrement())
+  activityId Int      @unique
+  activity   Activity @relation(fields: [activityId], references: [id])
+  tempC      Float
+  condition  String
+  humidity   Int
+  windSpeed  Float
+  fetchedAt  DateTime @default(now())
+}
